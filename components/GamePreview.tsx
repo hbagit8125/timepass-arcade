@@ -222,6 +222,20 @@ const PREVIEWS: Record<string, ReactNode> = {
       <circle cx={30} cy={52} r={4.5} fill="#f2546b" stroke="#17132f" strokeWidth={1} className="pv-jump" />
     </>
   ),
+  pool: (
+    <>
+      <rect x={10} y={10} width={100} height={52} rx={8} fill="#4a2e20" />
+      <rect x={16} y={16} width={88} height={40} rx={3} fill="#1f8556" />
+      {[[18, 18], [60, 17], [102, 18], [18, 54], [60, 55], [102, 54]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={3.4} fill="#0c0a14" />
+      ))}
+      <circle cx={78} cy={36} r={4} fill="#f5c518" />
+      <circle cx={85} cy={32} r={4} fill="#e03131" />
+      <circle cx={85} cy={40} r={4} fill="#17132f" />
+      <circle cx={40} cy={36} r={4} fill="#f8f5ec" className="pv-slide" />
+      <path d="M12 44l22-6" stroke="#d9b98a" strokeWidth={2.4} strokeLinecap="round" />
+    </>
+  ),
   chess: (
     <>
       {[0, 1, 2, 3].map((r) => row(6, 21, 6 + r * 15, 13, 0, (i) => ((r + i) % 2 ? "#6d8bbd" : "#dfe6f2")))}

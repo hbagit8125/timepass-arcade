@@ -47,9 +47,11 @@ The service worker only registers in production builds. If you change caching be
 
 ## Status
 
-23 games are playable. Phases 1 to 4 are complete.
+All 24 games are playable: the original 20, plus Chess, Ludo and Snakes and Ladders in the Board category and Pool in Arcade.
 
-Board games (in progress): the setup screen, Snakes and Ladders, Ludo and Chess are done; Pool is next.
+### Pool
+
+`games/pool/physics.ts` is a small fixed-step physics model (no spin) on a 200 × 100 table; `rules.ts` has simplified 8-ball and 9-ball rules (no called pockets); `ai.ts` finds pots with the ghost-ball method and tries the best few in the same physics before shooting. On phones the table is drawn upright.
 
 ### Chess
 

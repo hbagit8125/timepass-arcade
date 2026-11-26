@@ -77,6 +77,29 @@ export const GAMES: GameMeta[] = [
   { slug: "paddle-duel", name: "Paddle Duel", category: "arcade", tagline: "Beat the computer at table tennis.", icon: "Columns2", playable: true, pausable: true, howTo: { keyboard: "Left and right arrows move your paddle. P to pause.", touch: "Drag left and right to move your paddle.", goal: "Your paddle is at the bottom. Get the ball past the computer for 100 points. The computer speeds up as you score, and the game ends when it has scored five." } },
   { slug: "dash", name: "Dash", category: "arcade", tagline: "Run, jump, and see how far you get.", icon: "Footprints", playable: true, pausable: true, howTo: { keyboard: "Space or the up arrow to jump. Hold for a higher jump. P to pause.", touch: "Tap to jump. Hold for a higher jump.", goal: "Jump over the blocks. You speed up the further you get, and your score is the distance you ran." } },
 
+  {
+    slug: "pool",
+    name: "Pool",
+    category: "arcade",
+    tagline: "8-ball or 9-ball against the computer or a friend.",
+    icon: "CircleDot",
+    playable: true,
+    pausable: false,
+    setup: {
+      opponent: true,
+      difficulty: true,
+      variants: [
+        { id: "8-ball", label: "8-ball" },
+        { id: "9-ball", label: "9-ball" },
+      ],
+      defaults: { opponent: "computer", difficulty: "normal", variant: "8-ball" },
+    },
+    howTo: {
+      keyboard: "Left and right arrows aim (hold Shift for fine aim), up and down set the power, Space shoots.",
+      touch: "Drag back from the cue ball to aim and set the power, then let go to shoot. Let go close to the ball to cancel. With ball in hand, drag the cue ball to move it.",
+      goal: "8-ball: the first ball you pot after the break makes you solids (1 to 7) or stripes (9 to 15). Pot all of yours, then the 8. Potting the 8 early, or with a foul, loses. 9-ball: always hit the lowest numbered ball first; whoever pots the 9 wins. In both, potting one of your balls lets you shoot again. A foul (the cue ball going in, missing everything, or hitting the wrong ball first) gives the other player ball in hand. Against the computer you score 15 for each of your balls potted, plus 150, 300 or 500 for a win on Easy, Normal or Hard.",
+    },
+  },
   { slug: "tic-tac-toe", name: "Tic-Tac-Toe", category: "classic", tagline: "Three in a row against the computer.", icon: "Hash", playable: true, pausable: false, howTo: { keyboard: "Press 1 to 9 for the squares, counted left to right, top to bottom.", touch: "Tap an empty square.", goal: "You are X and move first. A win adds 100 and a draw adds 30, then a new round starts. Your run ends when the computer wins." } },
   { slug: "connect-four", name: "Connect Four", category: "classic", tagline: "Drop discs and line up four.", icon: "CircleDot", playable: true, pausable: false, howTo: { keyboard: "Press 1 to 7 to drop in that column, or use the left and right arrows and press Enter.", touch: "Tap a column.", goal: "Take turns dropping discs. Line up four in a row, column or diagonal. A win adds 100 and a full board adds 30. Your run ends when the computer connects four." } },
   { slug: "hangman", name: "Hangman", category: "classic", tagline: "Guess the word one letter at a time.", icon: "PersonStanding", playable: true, pausable: false, howTo: { keyboard: "Type a letter.", touch: "Tap a letter.", goal: "Guess the word one letter at a time, using the clue. Six wrong guesses ends the game. Each solved word adds up to 100, less 10 for each wrong guess." } },

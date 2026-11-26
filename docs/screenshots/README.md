@@ -72,3 +72,15 @@ Chess.
 | `chess.png`, `m-chess.png` | A game against the computer, laptop and phone |
 | `chess-move-hints.png` | A selected piece with its legal moves marked |
 | `chess-promotion.png` | Choosing a piece when a pawn reaches the last rank |
+
+## board-games-3
+
+Pool.
+
+| File | Shows |
+|---|---|
+| `m-pool-setup.png` | Setup: computer or a friend, difficulty, 8-ball or 9-ball |
+| `m-pool-aim.png` | Aiming on a phone: the table turns upright, with the guide line and cue |
+| `pool-aiming.png` | Aiming with the mouse, with the power meter |
+| `pool-after-break.png` | The table after the break, laptop |
+| `pool-9-ball.png` | A 9-ball rack |
