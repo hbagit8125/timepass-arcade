@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, CircleHelp, Heart, Maximize, Minimize, Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowLeft, CircleHelp, Heart, Maximize, Minimize, Pause, Play, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GAME_COMPONENTS } from "@/games/loaders";
-import { getGame } from "@/games/registry";
-import type { GameResult } from "@/games/types";
+import { getGame, setupOptions } from "@/games/registry";
+import { isScored, type GameOptions, type GameResult } from "@/games/types";
+import { clearSave, hasSave } from "@/lib/savedGame";
 import { sfx } from "@/lib/sound";
 import { useArcade } from "@/lib/store";
 import { Confetti } from "./Confetti";
+import { GameSetup } from "./GameSetup";
 
 type EndState = GameResult & { newBest: boolean };
 
@@ -36,6 +38,38 @@ export function GameShell({ slug }: { slug: string }) {
   const playAgain = useRef<HTMLButtonElement>(null);
   // Best score when this round began, to tell whether the round set a new one.
   const bestAtStart = useRef<number | null>(null);
+
+  // Games with a setup screen show it first; the choices are remembered.
+  const [phase, setPhase] = useState<"setup" | "play">(game.setup ? "setup" : "play");
+  const savedOptions = useArcade((s) => s.options[slug]);
+  const [chosen, setChosen] = useState<GameOptions | null>(null);
+  const options = chosen ?? setupOptions(game, savedOptions);
+  const [resume, setResume] = useState(false);
+  // Read from this browser's storage, so only once saved data has loaded.
+  const canContinue = ready && phase === "setup" && hasSave(slug);
+  const scored = isScored(options);
+  const scoredRef = useRef(scored);
+  useEffect(() => {
+    scoredRef.current = scored;
+  }, [scored]);
+
+  function startFromSetup(picked: GameOptions, resumeSaved: boolean) {
+    useArcade.getState().setOptions(slug, picked);
+    if (!resumeSaved) clearSave(slug);
+    setChosen(picked);
+    setResume(resumeSaved);
+    bestAtStart.current = null;
+    setScore(0);
+    setEnd(null);
+    setPaused(false);
+    setRun((r) => r + 1);
+    setPhase("play");
+  }
+
+  function openSetup() {
+    setEnd(null);
+    setPhase("setup");
+  }
 
   // Count a game as played on the first key press or tap, not just for opening it.
   const played = useRef(false);
@@ -95,25 +129,28 @@ export function GameShell({ slug }: { slug: string }) {
       const state = useArcade.getState();
       bestAtStart.current ??= state.best[slug] ?? 0;
       setScore(value);
-      state.submitScore(slug, value);
+      if (scoredRef.current) state.submitScore(slug, value);
     },
-    [slug],
+    [slug, setScore],
   );
 
   const handleEnd = useCallback(
     (result: GameResult) => {
       const state = useArcade.getState();
       const before = bestAtStart.current ?? state.best[slug] ?? 0;
-      state.submitScore(slug, result.score);
-      const newBest = result.score > before && result.score > 0;
+      clearSave(slug);
+      if (scoredRef.current) state.submitScore(slug, result.score);
+      const newBest = scoredRef.current && result.score > before && result.score > 0;
       if (result.won || newBest) sfx.win();
       else sfx.lose();
       setEnd({ ...result, newBest });
     },
-    [slug],
+    [slug, setEnd],
   );
 
   function restart() {
+    clearSave(slug);
+    setResume(false);
     bestAtStart.current = null;
     setScore(0);
     setEnd(null);
@@ -152,7 +189,9 @@ export function GameShell({ slug }: { slug: string }) {
         <dl className="flex gap-2">
           <div className="glass min-w-20 rounded-2xl px-3 py-1.5 text-center sm:min-w-24 sm:px-4 sm:py-2">
             <dt className="text-xs font-medium text-muted">Score</dt>
-            <dd className="font-display text-xl font-bold tabular-nums sm:text-2xl">{score.toLocaleString("en")}</dd>
+            <dd className="font-display text-xl font-bold tabular-nums sm:text-2xl">
+              {scored ? score.toLocaleString("en") : <span aria-label="Not scored">–</span>}
+            </dd>
           </div>
           <div className="glass min-w-20 rounded-2xl px-3 py-1.5 text-center sm:min-w-24 sm:px-4 sm:py-2">
             <dt className="text-xs font-medium text-muted">Best</dt>
@@ -164,11 +203,19 @@ export function GameShell({ slug }: { slug: string }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">
-        <button type="button" onClick={restart} className={control}>
-          <RotateCcw className="size-4" aria-hidden />
-          New game
-        </button>
-        {game.pausable && !end && (
+        {phase === "play" && (
+          <button type="button" onClick={restart} className={control}>
+            <RotateCcw className="size-4" aria-hidden />
+            New game
+          </button>
+        )}
+        {game.setup && phase === "play" && (
+          <button type="button" onClick={openSetup} className={control} aria-label="Players">
+            <SlidersHorizontal className="size-4" aria-hidden />
+            <span className="hidden sm:inline">Players</span>
+          </button>
+        )}
+        {game.pausable && phase === "play" && !end && (
           <button type="button" onClick={() => setPaused((p) => !p)} className={control}>
             {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
             {paused ? "Resume" : "Pause"}
@@ -202,7 +249,26 @@ export function GameShell({ slug }: { slug: string }) {
         onPointerDownCapture={() => markPlayed()}
         className="relative mt-4 flex min-h-[min(34rem,calc(100dvh-13rem))] flex-1 flex-col items-center justify-start"
       >
-        <Game key={run} paused={paused || end !== null} onScore={handleScore} onEnd={handleEnd} />
+        {phase === "setup" ? (
+          ready && (
+            <GameSetup
+              key={JSON.stringify(options)}
+              game={game}
+              initial={options}
+              canContinue={canContinue}
+              onStart={startFromSetup}
+            />
+          )
+        ) : (
+          <Game
+            key={run}
+            paused={paused || end !== null}
+            onScore={handleScore}
+            onEnd={handleEnd}
+            options={options}
+            resume={resume}
+          />
+        )}
 
         {paused && !end && (
           <div className="absolute inset-0 grid place-items-center rounded-3xl bg-bg/80 backdrop-blur-sm">
@@ -215,15 +281,19 @@ export function GameShell({ slug }: { slug: string }) {
         {end && (
           <div
             role="dialog"
-            aria-label={end.won ? "You win" : "Game over"}
+            aria-label={end.title ?? (end.won ? "You win" : "Game over")}
             className="absolute inset-0 z-20 grid place-items-center rounded-3xl bg-bg/85 p-6 text-center backdrop-blur-sm motion-safe:animate-[tile-in_260ms_ease-out]"
           >
             <div>
               <h2 className="font-display text-5xl font-extrabold tracking-[-0.03em]">
-                {end.won ? "You win" : "Game over"}
+                {end.title ?? (end.won ? "You win" : "Game over")}
               </h2>
               <p className="mt-3 text-lg text-muted">
-                You scored <strong className="text-ink">{end.score.toLocaleString("en")}</strong>.
+                {scored && (
+                  <>
+                    You scored <strong className="text-ink">{end.score.toLocaleString("en")}</strong>.
+                  </>
+                )}
                 {end.message && <span className="mt-1 block">{end.message}</span>}
                 {end.newBest && <span className="mt-1 block font-semibold text-(--cat-ink)">That is your new best score.</span>}
               </p>

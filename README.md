@@ -37,6 +37,8 @@ lib/                      saved-score store, sound effects, canvas and game-loop
 
 The shell handles score, best score, restart, pause, full screen and the end screen.
 
+For a game with players or options, add a `setup` entry in the registry (opponent, difficulty, 2 to 4 seats, side, or rule variants). The shell then shows a "Who's playing?" screen first, remembers the choices and passes them to the game as `options`. A game with exactly one person against the computer counts towards the best score; games between friends only show who won. Long games can save progress with `lib/savedGame.ts`; the shell offers "Continue saved game" and clears the save when a game ends.
+
 ## Offline and install
 
 `public/sw.js` is a small service worker. Pages are fetched fresh when online and served from the saved copy when not; hashed files under `/_next/static/` are served from the saved copy first. After the first visit, `components/OfflineReady.tsx` downloads every game in the background, so the whole arcade works without a connection. Browsers that support it show an "Install app" button in the header.
@@ -45,7 +47,9 @@ The service worker only registers in production builds. If you change caching be
 
 ## Status
 
-All 20 games are playable. Phases 1 to 4 are complete.
+22 games are playable. Phases 1 to 4 are complete.
+
+Board games (in progress): the setup screen, Snakes and Ladders and Ludo are done; Chess and Pool are next.
 
 Checks at the end of Phase 4, on a production build:
 

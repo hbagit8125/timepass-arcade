@@ -210,6 +210,30 @@ const PREVIEWS: Record<string, ReactNode> = {
       <path d="M63 20L50 38h9l-3 14 14-19h-9z" fill={D} />
     </>
   ),
+  "snakes-and-ladders": (
+    <>
+      {[0, 1, 2].map((r) => row(5, 25, 8 + r * 19, 14, 4, (i) => ((r + i) % 2 ? S : "color-mix(in oklab, var(--board) 22%, transparent)")))}
+      <g stroke={P} strokeWidth={2} strokeLinecap="round">
+        <path d="M38 58L56 18M46 60L64 20" />
+        <path d="M41 50h9M44 42h9M48 34h9M51 26h9" strokeWidth={1.6} />
+      </g>
+      <path d="M86 14c-8 8 8 14 0 22s8 14 0 22" fill="none" stroke={A} strokeWidth={3.4} strokeLinecap="round" />
+      <circle cx={86} cy={14} r={4} fill={A} />
+      <circle cx={30} cy={52} r={4.5} fill="#f2546b" stroke="#17132f" strokeWidth={1} className="pv-jump" />
+    </>
+  ),
+  ludo: (
+    <>
+      <Box x={30} y={8} w={22} fill="#f2546b" r={5} />
+      <Box x={68} y={8} w={22} fill="#22c389" r={5} />
+      <Box x={68} y={42} w={22} fill="#f5b82e" r={5} />
+      <Box x={30} y={42} w={22} fill="#4a9dff" r={5} />
+      <path d="M52 30h16v12H52z" fill={S} />
+      <path d="M52 30l8 6-8 6zM68 30l-8 6 8 6z" fill={C} opacity={0.8} />
+      <circle cx={41} cy={19} r={4} fill={D} />
+      <circle cx={79} cy={53} r={4} fill={D} className="pv-pop" />
+    </>
+  ),
   "typing-speed": (
     <>
       {row(6, 12, 18, 14, 3, (i) => (i === 2 ? "transparent" : S))}

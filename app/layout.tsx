@@ -6,7 +6,7 @@ import { OfflineReady } from "@/components/OfflineReady";
 
 export const metadata: Metadata = {
   title: { default: "Timepass Arcade", template: "%s | Timepass Arcade" },
-  description: "Twenty quick games for short breaks. No sign-up, nothing to install.",
+  description: "Quick games for short breaks: puzzles, arcade, board games and more. No sign-up, nothing to install.",
   applicationName: "Timepass Arcade",
   appleWebApp: { capable: true, title: "Timepass", statusBarStyle: "black-translucent" },
 };

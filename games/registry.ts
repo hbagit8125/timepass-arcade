@@ -1,7 +1,25 @@
 // The single list of games. Adding a game = one entry here, one folder in
 // /games, and one line in /games/loaders.ts.
 
-export type Category = "puzzle" | "arcade" | "classic" | "reflex";
+import type { GameOptions, Seat } from "./types";
+
+export type Category = "puzzle" | "arcade" | "classic" | "board" | "reflex";
+
+/** What the setup screen asks before a game starts. */
+export type SetupSpec = {
+  /** Two-player game: vs computer or vs a friend on the same device. */
+  opponent?: boolean;
+  /** Easy / Normal / Hard for the computer. */
+  difficulty?: boolean;
+  /** 2 to 4 players, each a person or the computer. Names are the seat colours. */
+  seats?: { min: number; max: number; names: string[] };
+  /** Chess: play as white or black. */
+  side?: boolean;
+  /** Rule sets to choose from. */
+  variants?: { id: string; label: string }[];
+  /** Choices used the first time. */
+  defaults: GameOptions;
+};
 
 export type GameMeta = {
   slug: string;
@@ -16,12 +34,18 @@ export type GameMeta = {
   howTo: { keyboard: string; touch: string; goal: string };
   /** Real-time games can be paused; turn-based ones don't need it */
   pausable: boolean;
+  /** Shows a setup screen before play */
+  setup?: SetupSpec;
 };
+
+const SEAT_NAMES = ["Red", "Green", "Yellow", "Blue"];
+const twoSeats: Seat[] = ["human", "computer"];
 
 export const CATEGORIES: { id: Category; label: string }[] = [
   { id: "puzzle", label: "Puzzle" },
   { id: "arcade", label: "Arcade" },
   { id: "classic", label: "Classic" },
+  { id: "board", label: "Board" },
   { id: "reflex", label: "Reflex" },
 ];
 
@@ -62,7 +86,52 @@ export const GAMES: GameMeta[] = [
   { slug: "echo", name: "Echo", category: "reflex", tagline: "Repeat the pattern of lights as it grows.", icon: "Lightbulb", playable: true, pausable: false, howTo: { keyboard: "Press 1 to 4 for the pads.", touch: "Tap the pads.", goal: "Watch the pads light up, then repeat the pattern in the same order. The pattern grows by one each round. One wrong pad ends the game." } },
   { slug: "reaction-time", name: "Reaction Time", category: "reflex", tagline: "Tap the moment the screen changes.", icon: "Zap", playable: true, pausable: false, howTo: { keyboard: "Press Space or Enter.", touch: "Tap the panel.", goal: "Wait for the panel to turn teal, then tap as fast as you can. Five rounds. Your score is 1,000 minus your average time in milliseconds, so faster is higher." } },
   { slug: "typing-speed", name: "Typing Speed", category: "reflex", tagline: "Type as many words as you can in a minute.", icon: "Keyboard", playable: true, pausable: false, howTo: { keyboard: "Type the highlighted word, then press Space.", touch: "Tap the box to bring up your keyboard, then type.", goal: "You have 60 seconds. Your score is words per minute, counted the standard way as five characters per word. Words with a mistake don't count." } },
+
+  {
+    slug: "snakes-and-ladders",
+    name: "Snakes and Ladders",
+    category: "board",
+    tagline: "Roll the dice, climb the ladders, dodge the snakes.",
+    icon: "Dices",
+    playable: true,
+    pausable: false,
+    setup: { seats: { min: 2, max: 4, names: SEAT_NAMES }, defaults: { seats: twoSeats } },
+    howTo: {
+      keyboard: "Space, Enter or R rolls the dice.",
+      touch: "Tap Roll.",
+      goal: "Race from square 1 to 100. A ladder lifts you up, a snake's head sends you down to its tail. Rolling a 6 gives you another roll, and you need the exact number to land on 100. Against the computer, a win scores 100 for each computer player.",
+    },
+  },
+  {
+    slug: "ludo",
+    name: "Ludo",
+    category: "board",
+    tagline: "Race all four tokens home before anyone else.",
+    icon: "Crown",
+    playable: true,
+    pausable: false,
+    setup: {
+      seats: { min: 2, max: 4, names: SEAT_NAMES },
+      difficulty: true,
+      defaults: { seats: twoSeats, difficulty: "normal" },
+    },
+    howTo: {
+      keyboard: "Space, Enter or R rolls. Press 1 to 4 to move that token, or Tab to a token and press Enter.",
+      touch: "Tap Roll, then tap a highlighted token.",
+      goal: "Roll a 6 to bring a token out. Move round the board and up your coloured lane to the centre, landing there with the exact number. Landing on another player's token sends it back, except on starred and start squares. A 6, a capture or a token reaching home gives another roll; three 6s in a row ends your turn. The first player with all four tokens home wins. Against the computer you score 25 per token home, 10 per capture, and 100 per computer player if you win.",
+    },
+  },
 ];
 
 export const getGame = (slug: string) => GAMES.find((g) => g.slug === slug);
 export const PLAYABLE = GAMES.filter((g) => g.playable);
+
+/** Last choices if they still fit the game, otherwise its defaults. */
+export function setupOptions(game: GameMeta, saved?: GameOptions): GameOptions {
+  const spec = game.setup;
+  if (!spec) return {};
+  const o = { ...spec.defaults, ...saved };
+  if (spec.seats && (!o.seats || o.seats.length < spec.seats.min || o.seats.length > spec.seats.max)) o.seats = spec.defaults.seats;
+  if (spec.variants && !spec.variants.some((v) => v.id === o.variant)) o.variant = spec.variants[0].id;
+  return o;
+}

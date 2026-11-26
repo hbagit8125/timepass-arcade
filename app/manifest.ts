@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Timepass Arcade",
     short_name: "Timepass",
-    description: "Twenty quick games for short breaks. No sign-up, and it works offline.",
+    description: "Quick games for short breaks: puzzles, arcade, board games and more. No sign-up, and it works offline.",
     start_url: "/",
     display: "standalone",
     orientation: "any",

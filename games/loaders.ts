@@ -29,6 +29,8 @@ const LOADERS: Record<string, Loader> = {
   echo: () => import("./echo/Echo"),
   "reaction-time": () => import("./reaction-time/ReactionTime"),
   "typing-speed": () => import("./typing-speed/TypingSpeed"),
+  "snakes-and-ladders": () => import("./snakes-and-ladders/SnakesAndLadders"),
+  ludo: () => import("./ludo/Ludo"),
 };
 
 // Each game is its own bundle, downloaded only when someone opens it.

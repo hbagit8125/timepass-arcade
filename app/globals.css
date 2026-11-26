@@ -18,11 +18,13 @@
   --arcade: #ff4f9a;
   --classic: #2fe3c8;
   --reflex: #9d8cff;
+  --board: #5aa9ff;
   /* Text versions of the category colours; darker in the light theme so they stay readable. */
   --puzzle-ink: #ffb52e;
   --arcade-ink: #ff6aa9;
   --classic-ink: #2fe3c8;
   --reflex-ink: #b0a2ff;
+  --board-ink: #8cc4ff;
   --shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.7);
 }
 
@@ -41,10 +43,12 @@
   --arcade: #f0347f;
   --classic: #12bfa5;
   --reflex: #7a66f5;
+  --board: #2f86e6;
   --puzzle-ink: #8f5d00;
   --arcade-ink: #c2185f;
   --classic-ink: #08705f;
   --reflex-ink: #5540cf;
+  --board-ink: #155fb8;
   --shadow: 0 18px 44px -22px rgba(60, 40, 140, 0.35);
 }
 
@@ -60,6 +64,7 @@
   --color-arcade: var(--arcade);
   --color-classic: var(--classic);
   --color-reflex: var(--reflex);
+  --color-board: var(--board);
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-outfit), sans-serif;
   --shadow-lift: var(--shadow);
@@ -97,6 +102,7 @@ body {
 [data-cat="arcade"] { --cat: var(--arcade); --cat-ink: var(--arcade-ink); }
 [data-cat="classic"] { --cat: var(--classic); --cat-ink: var(--classic-ink); }
 [data-cat="reflex"] { --cat: var(--reflex); --cat-ink: var(--reflex-ink); }
+[data-cat="board"] { --cat: var(--board); --cat-ink: var(--board-ink); }
 
 /* Game card tilt: --rx / --ry are set from pointer position. */
 .tilt {
@@ -118,6 +124,12 @@ body {
 @keyframes tile-in {
   0% { scale: 0.4; opacity: 0; }
   100% { scale: 1; opacity: 1; }
+}
+
+@keyframes die-tumble {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.06); }
+  75% { transform: rotate(14deg) scale(0.96); }
 }
 
 @keyframes disc-drop {

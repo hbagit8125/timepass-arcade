@@ -50,3 +50,14 @@ Several screenshots side by side, used for quick review.
 | `m-home-install-button.png` | Phone header with the install button (icon only on phones) |
 | `m-game-grid.png` | Game grid on a phone |
 | `app-icon-64.png`, `app-icon-512.png` | The browser tab icon and the installed-app icon |
+
+## board-games-1
+
+Board games, part 1: the setup screen, Snakes and Ladders and Ludo.
+
+| File | Shows |
+|---|---|
+| `home-board-filter.png` | Home page with the new Board filter |
+| `m-setup-snakes-and-ladders.png`, `m-setup-ludo.png`, `setup-four-players.png` | The "Who's playing?" setup screen |
+| `snakes-and-ladders.png`, `m-snakes-and-ladders.png` | Snakes and Ladders, four players, laptop and phone |
+| `ludo.png`, `m-ludo.png` | Ludo, four players, laptop and phone |
