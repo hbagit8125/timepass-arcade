@@ -19,11 +19,22 @@ type Phase = "roll" | "rolling" | "choose" | "moving" | "over";
 
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
+const isInt = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+
+/** Only a well-formed save for these players is used; anything else starts fresh. */
+function validSave(s: Saved | null, seats: Seat[]): s is Saved {
+  if (!s || !Array.isArray(s.seats) || s.seats.join() !== seats.join()) return false;
+  if (!isInt(s.turn, 0, seats.length - 1)) return false;
+  if (!Array.isArray(s.captures) || s.captures.length !== seats.length || !s.captures.every((c) => isInt(c, 0, 999))) return false;
+  if (!Array.isArray(s.tokens) || s.tokens.length !== seats.length) return false;
+  return s.tokens.every((t) => Array.isArray(t) && t.length === 4 && t.every((p) => isInt(p, -1, 56)) && !t.every((p) => p === 56));
+}
+
 function describe(progress: number) {
   if (progress === YARD) return "waiting to start";
   if (progress === HOME) return "home";
   if (progress > 50) return `${56 - progress} from home in its lane`;
-  return `${progress + 1} squares along`;
+  return progress === 0 ? "on its start square" : `${progress + 1} squares along`;
 }
 
 function Star({ x, y }: { x: number; y: number }) {
@@ -46,7 +57,7 @@ export default function Ludo({ onScore, onEnd, options, resume }: GameProps) {
   const [saved] = useState<Saved | null>(() => {
     if (!resume) return null;
     const s = readSave<Saved>(SLUG, SAVE_VERSION);
-    return s && s.seats.join() === seats.join() ? s : null;
+    return validSave(s, seats) ? s : null;
   });
 
   const [players, setPlayers] = useState<Player[]>(() =>
@@ -86,7 +97,7 @@ export default function Ludo({ onScore, onEnd, options, resume }: GameProps) {
       tokens: live.current.players.map((p) => p.tokens),
       turn: nextTurn,
       captures: live.current.captures,
-    });
+    }, options);
   }
 
   function endTurn(extra: boolean) {
@@ -263,7 +274,7 @@ export default function Ludo({ onScore, onEnd, options, resume }: GameProps) {
   });
 
   const active = new Set(colours);
-  const size = "max-w-[min(32rem,max(17rem,calc(100dvh-25rem)))]";
+  const size = "max-w-[min(34rem,max(15rem,calc(100dvh-23.5rem)))]";
 
   return (
     <div className="flex w-full flex-col items-center">
@@ -388,7 +399,7 @@ export default function Ludo({ onScore, onEnd, options, resume }: GameProps) {
                 </text>
               )}
               {/* A bigger invisible target makes tokens easy to tap. */}
-              {canPick && <circle r={0.55} fill="transparent" />}
+              {canPick && <circle r={0.75} fill="transparent" />}
             </g>
           );
         })}

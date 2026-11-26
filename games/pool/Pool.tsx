@@ -98,7 +98,9 @@ export default function Pool({ onScore, onEnd, options }: GameProps) {
   const aim = useRef({ angle: 0, power: 0.55, dragging: false, placing: false });
   const [view, setView] = useState<View>(() => snapshot(initial, 0.55));
   const refresh = () => setView(snapshot(table.current, aim.current.power));
-  const [note, setNote] = useState(variant === "8-ball" ? "Break the rack. Drag back from the cue ball to aim, then let go." : "Break the rack. Hit the 1 first.");
+  const [note, setNote] = useState(
+    variant === "8-ball" ? "Break the rack. You can move the cue ball behind the line first." : "Break the rack: hit the 1 first. You can move the cue ball behind the line first.",
+  );
   const [over, setOver] = useState(false);
   const [rolling, setRolling] = useState(false); // balls are moving
   const alive = useRef(true);
@@ -442,6 +444,16 @@ export default function Pool({ onScore, onEnd, options }: GameProps) {
 
   useKey((key, e) => {
     if (!humanTurn) return key === " " || key.startsWith("Arrow");
+    // With ball in hand, W A S D move the cue ball.
+    const nudge = { w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }[key.toLowerCase()];
+    if (nudge && table.current.ballInHand) {
+      const c = table.current.balls.find((b) => b.n === 0)!;
+      const step = e.shiftKey ? 0.5 : 2.5;
+      const [dx, dy] = portrait ? [nudge[1], nudge[0]] : nudge;
+      placeCue(c.x + dx * step, c.y + dy * step);
+      refresh();
+      return true;
+    }
     const fine = e.shiftKey ? 0.002 : 0.012;
     if (key === "ArrowLeft") aim.current.angle -= fine;
     else if (key === "ArrowRight") aim.current.angle += fine;
@@ -467,7 +479,7 @@ export default function Pool({ onScore, onEnd, options }: GameProps) {
     const g = view.groups[p];
     return g ? (g === "solids" ? "Solids" : "Stripes") : "Open table";
   };
-  const size = canvasStyle(cw, ch, portrait ? 26 : 50, portrait ? 21 : 19);
+  const size = canvasStyle(cw, ch, portrait ? 26 : 50, portrait ? 23.5 : 19);
 
   return (
     <div className="flex w-full flex-col items-center">
@@ -516,7 +528,7 @@ export default function Pool({ onScore, onEnd, options }: GameProps) {
         {humanTurn && (
           <div className="flex w-full max-w-sm items-center gap-3 text-sm">
             <span className="shrink-0 font-semibold">
-              {view.ballInHand ? "Ball in hand." : `${name(view.turn) === "You" ? "Your" : `${name(view.turn)}'s`} shot.`}
+              {view.ballInHand ? "Ball in hand: drag the cue ball to move it, or drag elsewhere to aim." : `${name(view.turn) === "You" ? "Your" : `${name(view.turn)}'s`} shot.`}
             </span>
             <span className="text-muted">{variant === "9-ball" && view.target !== null ? `Hit the ${view.target} first.` : ""}</span>
             <div className="ml-auto flex h-2.5 w-24 overflow-hidden rounded-full bg-surface-strong" role="meter" aria-label="Power" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(view.power * 100)}>

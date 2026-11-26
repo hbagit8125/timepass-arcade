@@ -4,7 +4,9 @@
 
 const key = (slug: string) => `timepass-save-${slug}`;
 
-type Envelope<T> = { v: number; data: T };
+import type { GameOptions } from "@/games/types";
+
+type Envelope<T> = { v: number; data: T; options?: GameOptions };
 
 export function readSave<T>(slug: string, version: number): T | null {
   try {
@@ -17,11 +19,22 @@ export function readSave<T>(slug: string, version: number): T | null {
   }
 }
 
-export function writeSave<T>(slug: string, version: number, data: T) {
+export function writeSave<T>(slug: string, version: number, data: T, options?: GameOptions) {
   try {
-    localStorage.setItem(key(slug), JSON.stringify({ v: version, data } satisfies Envelope<T>));
+    localStorage.setItem(key(slug), JSON.stringify({ v: version, data, options } satisfies Envelope<T>));
   } catch {
     // Storage full or blocked: the game just won't be resumable.
+  }
+}
+
+/** The setup a saved game was played with, so "Continue" restores it as it was. */
+export function savedOptions(slug: string): GameOptions | null {
+  try {
+    const raw = localStorage.getItem(key(slug));
+    const parsed = raw ? (JSON.parse(raw) as Envelope<unknown>) : null;
+    return parsed?.options && typeof parsed.options === "object" ? parsed.options : null;
+  } catch {
+    return null;
   }
 }
 

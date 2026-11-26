@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GAME_COMPONENTS } from "@/games/loaders";
 import { getGame, setupOptions } from "@/games/registry";
 import { isScored, type GameOptions, type GameResult } from "@/games/types";
-import { clearSave, hasSave } from "@/lib/savedGame";
+import { clearSave, hasSave, savedOptions as optionsOfSave } from "@/lib/savedGame";
 import { sfx } from "@/lib/sound";
 import { useArcade } from "@/lib/store";
 import { Confetti } from "./Confetti";
@@ -53,7 +53,9 @@ export function GameShell({ slug }: { slug: string }) {
     scoredRef.current = scored;
   }, [scored]);
 
-  function startFromSetup(picked: GameOptions, resumeSaved: boolean) {
+  function startFromSetup(chosenOptions: GameOptions, resumeSaved: boolean) {
+    // A saved game continues with the players it was started with.
+    const picked = resumeSaved ? setupOptions(game, optionsOfSave(slug) ?? chosenOptions) : chosenOptions;
     useArcade.getState().setOptions(slug, picked);
     if (!resumeSaved) clearSave(slug);
     setChosen(picked);

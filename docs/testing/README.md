@@ -37,3 +37,29 @@ All seven bugs and the smaller issues confirmed fixed. Two minor issues found in
 ## Screenshots
 
 `screenshots/` holds the tester's shots of the home page and every game on desktop (`d_`) and phone (`m_`), taken during its regression pass, plus `fullscreen-after-fix.png`.
+
+## Board games test pass
+
+After Chess, Ludo, Snakes and Ladders and Pool were added, the same tester agent checked them against their "How to play" rules, plus the setup screen, offline play, accessibility and a regression pass on the original 20 games.
+
+What it confirmed:
+
+- Snakes and Ladders and Ludo matched an independent model of the rules on every roll, over several full games with 2, 3 and 4 players.
+- Chess handled castling (refused through check), en passant, pinned pieces, promotion, all draw types and undo correctly, and the computer never made an illegal move.
+- Pool rules and physics passed 36 checks; 400 random breaks never left a ball off the table or stuck.
+- All four games work offline, including the chess computer.
+
+### Bugs found and fixed
+
+| # | Bug | Fix |
+|---|---|---|
+| 1 | "Continue saved game" started a fresh game if the setup had been changed first, losing the save | Saved games keep their own setup; Continue restores it |
+| 2 | A damaged saved Ludo or Snakes and Ladders game crashed the page | Saved boards are checked before use; anything invalid starts a fresh game |
+| 3 | The chess board failed the accessibility scan | Board uses a labelled group of buttons; square names are drawn outside the buttons |
+| 4 | Escape didn't close the chess promotion picker | Escape and a new Cancel button close it |
+
+Smaller fixes: clearer Pool ball-in-hand instructions and W A S D to move the cue ball; bigger Chess, Ludo and Snakes and Ladders boards on laptops; bigger Ludo token tap targets; setup remembers every colour's choice; Chess Undo disabled until you've moved; two wording fixes.
+
+Known and left as is: Pool balls are small on phones (Full screen helps); Ludo has no blockades and ends when the first player gets all four home; Pool has no called pockets or spin.
+
+`board-games/` holds the tester's screenshots from this round.

@@ -73,6 +73,10 @@ export function GameSetup({
 }) {
   const spec = game.setup!;
   const [o, setO] = useState<GameOptions>(initial);
+  // Every colour's last choice, including colours hidden by a smaller player count.
+  const [byColour, setByColour] = useState<Record<number, Seat>>(() =>
+    Object.fromEntries((initial.seats ?? []).map((kind, i) => [seatColorIndex(initial.seats!.length, i), kind])),
+  );
   const update = (patch: Partial<GameOptions>) => setO((prev) => ({ ...prev, ...patch }));
 
   const seats = o.seats ?? [];
@@ -83,13 +87,13 @@ export function GameSetup({
   // Keep each colour's choice when the number of players changes (colours move
   // between seats, e.g. Yellow is seat 2 of 2 but seat 3 of 4).
   function setPlayers(n: number) {
-    const byColour = new Map(seats.map((kind, i) => [seatColorIndex(seats.length, i), kind]));
-    const next: Seat[] = Array.from({ length: n }, (_, i) => byColour.get(seatColorIndex(n, i)) ?? "computer");
+    const next: Seat[] = Array.from({ length: n }, (_, i) => byColour[seatColorIndex(n, i)] ?? "computer");
     if (!next.includes("human")) next[0] = "human";
     update({ seats: next });
   }
 
   function setSeat(i: number, kind: Seat) {
+    setByColour((m) => ({ ...m, [seatColorIndex(seats.length, i)]: kind }));
     update({ seats: seats.map((s, k) => (k === i ? kind : s)) });
   }
 
@@ -192,6 +196,9 @@ export function GameSetup({
       </p>
 
       <div className="mt-4 grid gap-2">
+        {canContinue && (
+          <p className="text-sm text-muted">You have a game in progress. Continuing keeps its own players and settings.</p>
+        )}
         {canContinue && (
           <button
             type="button"

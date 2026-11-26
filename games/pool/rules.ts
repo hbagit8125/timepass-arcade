@@ -171,7 +171,8 @@ export function judge(t: Table, before: number[], ev: ShotEvents, name: (p: numb
         note = `${name(me)} potted the 8.`;
       } else {
         winner = other;
-        note = foul ? `The 8 went in on a foul, so ${name(me)} loses.` : `The 8 went in too early, so ${name(me)} loses.`;
+        const loses = name(me) === "You" ? "you lose" : `${name(me)} loses`;
+        note = foul ? `The 8 went in on a foul, so ${loses}.` : `The 8 went in too early, so ${loses}.`;
       }
     }
 

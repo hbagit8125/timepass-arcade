@@ -101,7 +101,7 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
       opponent: options.opponent ?? "computer",
       side: options.side ?? "white",
       difficulty,
-    });
+    }, options);
   }
 
   function play(move: { from: string; to: string; promotion?: string }) {
@@ -159,8 +159,10 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
     } else setSelected(null);
   }
 
+  const canUndo = !thinking && !over && (vsComputer ? history.some((m) => m.color === you) : history.length > 0);
+
   function undo() {
-    if (thinking || history.length === 0 || over) return;
+    if (!canUndo) return;
     // Against the computer, take back your move and its reply.
     rules.undo();
     if (vsComputer && rules.turn() !== you && rules.history().length) rules.undo();
@@ -216,7 +218,7 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
           : "Your move."
         : `${colourName(turn)} to move${rules.isCheck() ? ", in check" : ""}.`;
 
-  const size = "max-w-[min(34rem,max(17rem,calc(100dvh-26rem)))]";
+  const size = "max-w-[min(36rem,max(15rem,calc(100dvh-23.5rem)))]";
   const who = (c: "w" | "b") => (vsComputer ? (c === you ? "You" : "Computer") : colourName(c));
 
   return (
@@ -225,8 +227,8 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
 
       <div className={`relative mt-1 w-full ${size}`}>
         <div
-          role="grid"
-          aria-label="Chess board"
+          role="group"
+          aria-label="Chess board. Move between squares with the arrow keys, press Enter to pick a piece and again to move it."
           onKeyDown={onBoardKey}
           className="grid aspect-square w-full touch-manipulation select-none grid-cols-8 overflow-hidden rounded-2xl shadow-lift"
         >
@@ -237,8 +239,6 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
               const dark = (FILES.indexOf(file) + rank) % 2 === 0;
               const target = targets.find((m) => m.to === sq);
               const isLast = last && (last.from === sq || last.to === sq);
-              const edgeFile = rank === ranks[7];
-              const edgeRank = file === files[0];
               return (
                 <button
                   key={sq}
@@ -247,7 +247,6 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
                     else squareRefs.current.delete(sq);
                   }}
                   type="button"
-                  role="gridcell"
                   tabIndex={sq === cursor ? 0 : -1}
                   onClick={() => choose(sq)}
                   aria-label={`${sq}${piece ? `, ${colourName(piece.color)} ${PIECE_NAMES[piece.type as Kind]}` : ""}${selected === sq ? ", selected" : ""}${
@@ -259,12 +258,6 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
                   {isLast && <span className="absolute inset-0 bg-[#f5b82e]/45" />}
                   {selected === sq && <span className="absolute inset-0 bg-[#22c389]/55" />}
                   {checkSquare === sq && <span className="absolute inset-0 bg-[radial-gradient(circle,#f2546b_20%,transparent_75%)]" />}
-                  {edgeRank && (
-                    <span className={`absolute left-0.5 top-0 text-[0.6rem] font-bold leading-tight ${dark ? "text-[#dfe6f2]" : "text-[#4f6a99]"}`}>{rank}</span>
-                  )}
-                  {edgeFile && (
-                    <span className={`absolute bottom-0 right-1 text-[0.6rem] font-bold leading-tight ${dark ? "text-[#dfe6f2]" : "text-[#4f6a99]"}`}>{file}</span>
-                  )}
                   {piece && (
                     <span className="relative size-[88%]">
                       <Piece kind={piece.type as Kind} white={piece.color === "w"} />
@@ -282,9 +275,35 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
           )}
         </div>
 
+        {/* Square names along the edges, drawn over the board so they aren't part of each square's label. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 grid grid-cols-8 grid-rows-8 text-[0.6rem] font-bold leading-tight">
+          {ranks.map((rank, r) =>
+            files.map((file, f) => {
+              const dark = (FILES.indexOf(file) + rank) % 2 === 0;
+              const colour = dark ? "text-[#dfe6f2]" : "text-[#4f6a99]";
+              return (
+                <span key={`${file}${rank}`} className={`relative ${colour}`} style={{ gridRow: r + 1, gridColumn: f + 1 }}>
+                  {f === 0 && <span className="absolute left-0.5 top-0">{rank}</span>}
+                  {r === 7 && <span className="absolute bottom-0 right-1">{file}</span>}
+                </span>
+              );
+            }),
+          )}
+        </div>
+
         {promotion && (
-          <div className="absolute inset-0 grid place-items-center rounded-2xl bg-bg/75 backdrop-blur-sm">
-            <div role="group" aria-label="Promote pawn to" className="glass flex gap-2 rounded-2xl p-3 shadow-lift">
+          <div
+            className="absolute inset-0 grid place-items-center rounded-2xl bg-bg/75 backdrop-blur-sm"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                setPromotion(null);
+                setSelected(null);
+                squareRefs.current.get(cursor)?.focus();
+              }
+            }}
+          >
+            <div role="group" aria-label="Promote pawn to" className="glass flex flex-wrap justify-center gap-2 rounded-2xl p-3 shadow-lift">
               {(["q", "r", "b", "n"] as const).map((k) => (
                 <button
                   key={k}
@@ -303,6 +322,16 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
                   </span>
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setPromotion(null);
+                  setSelected(null);
+                }}
+                className="h-16 rounded-xl px-3 text-sm font-medium text-muted transition-colors hover:bg-surface-strong hover:text-ink"
+              >
+                Cancel
+              </button>
             </div>
           </div>
         )}
@@ -318,7 +347,7 @@ export default function ChessGame({ onScore, onEnd, options, resume }: GameProps
         <button
           type="button"
           onClick={undo}
-          disabled={thinking || history.length === 0 || over}
+          disabled={!canUndo}
           className="glass inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-surface-strong disabled:opacity-40"
         >
           <Undo2 className="size-4" aria-hidden />

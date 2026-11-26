@@ -95,7 +95,7 @@ export const GAMES: GameMeta[] = [
       defaults: { opponent: "computer", difficulty: "normal", variant: "8-ball" },
     },
     howTo: {
-      keyboard: "Left and right arrows aim (hold Shift for fine aim), up and down set the power, Space shoots.",
+      keyboard: "Left and right arrows aim (hold Shift for fine aim), up and down set the power, Space shoots. With ball in hand, W A S D move the cue ball.",
       touch: "Drag back from the cue ball to aim and set the power, then let go to shoot. Let go close to the ball to cancel. With ball in hand, drag the cue ball to move it.",
       goal: "8-ball: the first ball you pot after the break makes you solids (1 to 7) or stripes (9 to 15). Pot all of yours, then the 8. Potting the 8 early, or with a foul, loses. 9-ball: always hit the lowest numbered ball first; whoever pots the 9 wins. In both, potting one of your balls lets you shoot again. A foul (the cue ball going in, missing everything, or hitting the wrong ball first) gives the other player ball in hand. Against the computer you score 15 for each of your balls potted, plus 150, 300 or 500 for a win on Easy, Normal or Hard.",
     },

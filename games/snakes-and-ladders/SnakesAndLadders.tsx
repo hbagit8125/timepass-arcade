@@ -34,6 +34,17 @@ type Saved = { seats: Seat[]; pos: number[]; turn: number; rolls: number[] };
 
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
+const isInt = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+
+/** Only a well-formed save for these players is used; anything else starts fresh. */
+function validSave(s: Saved | null, seats: Seat[]): s is Saved {
+  if (!s || !Array.isArray(s.seats) || s.seats.join() !== seats.join()) return false;
+  if (!isInt(s.turn, 0, seats.length - 1)) return false;
+  // 99 at most: a player on 100 would already have won.
+  if (!Array.isArray(s.pos) || s.pos.length !== seats.length || !s.pos.every((p) => isInt(p, 0, 99))) return false;
+  return Array.isArray(s.rolls) && s.rolls.length === seats.length && s.rolls.every((r) => isInt(r, 0, 99999));
+}
+
 function Ladder({ from, to }: { from: number; to: number }) {
   const a = centre(from);
   const b = centre(to);
@@ -90,7 +101,7 @@ export default function SnakesAndLadders({ onScore, onEnd, options, resume }: Ga
   const [saved] = useState<Saved | null>(() => {
     if (!resume) return null;
     const s = readSave<Saved>(SLUG, SAVE_VERSION);
-    return s && s.seats.join() === seats.join() ? s : null;
+    return validSave(s, seats) ? s : null;
   });
   const [pos, setPos] = useState<number[]>(() => saved?.pos ?? seats.map(() => 0));
   const [turn, setTurn] = useState(saved?.turn ?? 0);
@@ -186,7 +197,7 @@ export default function SnakesAndLadders({ onScore, onEnd, options, resume }: Ga
       pos: posRef.current.map((v, i) => (i === turn ? at : v)),
       turn: next,
       rolls: nextRolls,
-    });
+    }, options);
   }
 
   // The computer rolls by itself.
@@ -240,7 +251,7 @@ export default function SnakesAndLadders({ onScore, onEnd, options, resume }: Ga
 
       <svg
         viewBox="0 0 100 112"
-        className="glass w-full max-w-[min(32rem,max(17rem,calc((100dvh-25rem)*0.89)))] select-none rounded-3xl p-[2.5%] shadow-lift"
+        className="glass w-full max-w-[min(34rem,max(14rem,calc((100dvh-24rem)*0.89)))] select-none rounded-3xl p-[2.5%] shadow-lift"
         role="img"
         aria-label={`Snakes and Ladders board. ${seats.map((_, i) => `${name(i)} on ${pos[i] || "start"}`).join(", ")}.`}
       >
@@ -297,7 +308,7 @@ export default function SnakesAndLadders({ onScore, onEnd, options, resume }: Ga
         })}
       </svg>
 
-      <div className="mt-3 flex w-full max-w-[min(32rem,max(17rem,calc((100dvh-25rem)*0.89)))] items-center gap-3">
+      <div className="mt-3 flex w-full max-w-[min(34rem,max(14rem,calc((100dvh-24rem)*0.89)))] items-center gap-3">
         <Die value={die} rolling={rolling} color={SEAT_COLORS[colour(turn)]} />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted" aria-live="polite">
