@@ -1,11 +1,11 @@
 import {
-  Bird, Blocks, Crown, Dices, Bomb, BrickWall, CircleDot, Columns2, Footprints, Gamepad2, Grid2x2, Grid3x3,
+  Bird, Blocks, ChessKnight, Crown, Dices, Bomb, BrickWall, CircleDot, Columns2, Footprints, Gamepad2, Grid2x2, Grid3x3,
   Hammer, Hash, Keyboard, Layers2, Lightbulb, PersonStanding, Puzzle, Scissors, WholeWord, Worm,
   Zap, type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
-  Bird, Blocks, Crown, Dices, Bomb, BrickWall, CircleDot, Columns2, Footprints, Grid2x2, Grid3x3, Hammer, Hash,
+  Bird, Blocks, ChessKnight, Crown, Dices, Bomb, BrickWall, CircleDot, Columns2, Footprints, Grid2x2, Grid3x3, Hammer, Hash,
   Keyboard, Layers2, Lightbulb, PersonStanding, Puzzle, Scissors, WholeWord, Worm, Zap,
 };
 

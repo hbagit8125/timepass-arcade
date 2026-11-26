@@ -33,6 +33,8 @@ export function OfflineReady() {
 
       await Promise.allSettled([...loaded, ...pages].map((url) => fetch(url)));
       await preloadAllGames();
+      // Chess thinks in a separate worker file; load it too.
+      await import("@/games/chess/engineClient").then((m) => m.warmEngine()).catch(() => {});
       // Marked done only at the end, so leaving the page part-way just means it runs again.
       sessionStorage.setItem("timepass-warm", "1");
     }

@@ -88,6 +88,26 @@ export const GAMES: GameMeta[] = [
   { slug: "typing-speed", name: "Typing Speed", category: "reflex", tagline: "Type as many words as you can in a minute.", icon: "Keyboard", playable: true, pausable: false, howTo: { keyboard: "Type the highlighted word, then press Space.", touch: "Tap the box to bring up your keyboard, then type.", goal: "You have 60 seconds. Your score is words per minute, counted the standard way as five characters per word. Words with a mistake don't count." } },
 
   {
+    slug: "chess",
+    name: "Chess",
+    category: "board",
+    tagline: "The classic. Play the computer or a friend.",
+    icon: "ChessKnight",
+    playable: true,
+    pausable: false,
+    setup: {
+      opponent: true,
+      side: true,
+      difficulty: true,
+      defaults: { opponent: "computer", side: "white", difficulty: "normal" },
+    },
+    howTo: {
+      keyboard: "Tab to the board, move around with the arrow keys, press Enter on a piece and then on the square to move it. Escape cancels.",
+      touch: "Tap a piece, then tap one of the marked squares.",
+      goal: "Checkmate the other king. All the usual rules apply, including castling, en passant and promotion. Against the computer, a win scores 100, 250 or 500 for Easy, Normal or Hard, and a draw scores 40% of that. Undo takes back your last move.",
+    },
+  },
+  {
     slug: "snakes-and-ladders",
     name: "Snakes and Ladders",
     category: "board",

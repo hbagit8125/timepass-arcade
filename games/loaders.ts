@@ -31,6 +31,7 @@ const LOADERS: Record<string, Loader> = {
   "typing-speed": () => import("./typing-speed/TypingSpeed"),
   "snakes-and-ladders": () => import("./snakes-and-ladders/SnakesAndLadders"),
   ludo: () => import("./ludo/Ludo"),
+  chess: () => import("./chess/Chess"),
 };
 
 // Each game is its own bundle, downloaded only when someone opens it.

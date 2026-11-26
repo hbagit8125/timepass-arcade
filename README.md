@@ -47,9 +47,13 @@ The service worker only registers in production builds. If you change caching be
 
 ## Status
 
-22 games are playable. Phases 1 to 4 are complete.
+23 games are playable. Phases 1 to 4 are complete.
 
-Board games (in progress): the setup screen, Snakes and Ladders and Ludo are done; Chess and Pool are next.
+Board games (in progress): the setup screen, Snakes and Ladders, Ludo and Chess are done; Pool is next.
+
+### Chess
+
+Rules come from [chess.js](https://github.com/jhlywa/chess.js) (BSD-2). The computer is our own engine in `games/chess/engine.ts`: a fast move generator, piece-square evaluation and alpha-beta search with a time limit (Easy looks one move ahead and is sometimes careless, Normal two, Hard up to seven within about 1.3 seconds). It runs in a Web Worker so the board stays smooth while it thinks, with a main-thread backup. The move generator is checked against the standard published move counts for six test positions.
 
 Checks at the end of Phase 4, on a production build:
 

@@ -222,6 +222,14 @@ const PREVIEWS: Record<string, ReactNode> = {
       <circle cx={30} cy={52} r={4.5} fill="#f2546b" stroke="#17132f" strokeWidth={1} className="pv-jump" />
     </>
   ),
+  chess: (
+    <>
+      {[0, 1, 2, 3].map((r) => row(6, 21, 6 + r * 15, 13, 0, (i) => ((r + i) % 2 ? "#6d8bbd" : "#dfe6f2")))}
+      <path d="M44 56c0-9 5-13 8-17-4 1-7 3-10 2-2-2 0-6 4-9 3-3 5-6 9-8l1-4 3 5c6 2 9 10 8 19 0 5 0 9 0 12z" fill="#fbf8f1" stroke="#26213d" strokeWidth={2} strokeLinejoin="round" className="pv-bob" />
+      <path d="M76 54c0-6 2-9 4-11h4c2 2 4 5 4 11z" fill="#26213d" stroke="#e9e4ff" strokeWidth={1.2} />
+      <circle cx={82} cy={39} r={5} fill="#26213d" stroke="#e9e4ff" strokeWidth={1.2} />
+    </>
+  ),
   ludo: (
     <>
       <Box x={30} y={8} w={22} fill="#f2546b" r={5} />

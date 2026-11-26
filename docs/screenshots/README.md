@@ -61,3 +61,14 @@ Board games, part 1: the setup screen, Snakes and Ladders and Ludo.
 | `m-setup-snakes-and-ladders.png`, `m-setup-ludo.png`, `setup-four-players.png` | The "Who's playing?" setup screen |
 | `snakes-and-ladders.png`, `m-snakes-and-ladders.png` | Snakes and Ladders, four players, laptop and phone |
 | `ludo.png`, `m-ludo.png` | Ludo, four players, laptop and phone |
+
+## board-games-2
+
+Chess.
+
+| File | Shows |
+|---|---|
+| `m-chess-setup.png` | Setup: computer or a friend, white or black, difficulty |
+| `chess.png`, `m-chess.png` | A game against the computer, laptop and phone |
+| `chess-move-hints.png` | A selected piece with its legal moves marked |
+| `chess-promotion.png` | Choosing a piece when a pawn reaches the last rank |
