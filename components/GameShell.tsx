@@ -47,7 +47,7 @@ export function GameShell({ slug }: { slug: string }) {
   const [resume, setResume] = useState(false);
   // Read from this browser's storage, so only once saved data has loaded.
   const canContinue = ready && phase === "setup" && hasSave(slug);
-  const scored = isScored(options);
+  const scored = !game.party && isScored(options);
   const scoredRef = useRef(scored);
   useEffect(() => {
     scoredRef.current = scored;
@@ -188,20 +188,22 @@ export function GameShell({ slug }: { slug: string }) {
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">{game.name}</h1>
-        <dl className="flex gap-2">
-          <div className="glass min-w-20 rounded-2xl px-3 py-1.5 text-center sm:min-w-24 sm:px-4 sm:py-2">
-            <dt className="text-xs font-medium text-muted">Score</dt>
-            <dd className="font-display text-xl font-bold tabular-nums sm:text-2xl">
-              {scored ? score.toLocaleString("en") : <span aria-label="Not scored">–</span>}
-            </dd>
-          </div>
-          <div className="glass min-w-20 rounded-2xl px-3 py-1.5 text-center sm:min-w-24 sm:px-4 sm:py-2">
-            <dt className="text-xs font-medium text-muted">Best</dt>
-            <dd className="font-display text-xl font-bold tabular-nums sm:text-2xl text-(--cat-ink)">
-              {Math.max(best, score).toLocaleString("en")}
-            </dd>
-          </div>
-        </dl>
+        {!game.party && (
+          <dl className="flex gap-2">
+            <div className="glass min-w-20 rounded-2xl px-3 py-1.5 text-center sm:min-w-24 sm:px-4 sm:py-2">
+              <dt className="text-xs font-medium text-muted">Score</dt>
+              <dd className="font-display text-xl font-bold tabular-nums sm:text-2xl">
+                {scored ? score.toLocaleString("en") : <span aria-label="Not scored">–</span>}
+              </dd>
+            </div>
+            <div className="glass min-w-20 rounded-2xl px-3 py-1.5 text-center sm:min-w-24 sm:px-4 sm:py-2">
+              <dt className="text-xs font-medium text-muted">Best</dt>
+              <dd className="font-display text-xl font-bold tabular-nums sm:text-2xl text-(--cat-ink)">
+                {Math.max(best, score).toLocaleString("en")}
+              </dd>
+            </div>
+          </dl>
+        )}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">

@@ -21,9 +21,10 @@ app/
   page.tsx                home: hero + game grid
   games/[slug]/page.tsx   one page per game
 games/
-  registry.ts             the list of all 20 games (name, category, how to play)
+  registry.ts             the list of all games (name, category, how to play)
   loaders.ts              maps a game to its lazy-loaded component
   types.ts                the contract every game implements
+  party/                  shared screens and player names for the party games
   2048/                   one folder per game
 components/               header, hero, cards, game shell, confetti
 lib/                      saved-score store, sound effects, canvas and game-loop helpers
@@ -47,7 +48,16 @@ The service worker only registers in production builds. If you change caching be
 
 ## Status
 
-All 24 games are playable: the original 20, plus Chess, Ludo and Snakes and Ladders in the Board category and Pool in Arcade.
+All 26 games are playable: the original 20, plus Chess, Ludo and Snakes and Ladders in the Board category, Pool in Arcade, and Mafia and Imposter in the Party category.
+
+### Party games: Mafia and Imposter
+
+Both are played by a group passing one phone round; the app is the narrator. Each private step starts with a "Pass the phone to …" screen, so only the right person sees their role or word. They are never scored: the shell hides Score and Best and only shows who won. Player names and settings are remembered on the device.
+
+- **Mafia** (4 to 15 players). Roles: Mafia, Villagers, and optionally a Doctor and a Detective. Every night each living player takes the phone in turn (villagers make a pretend pick, so nobody can tell roles from how long someone holds the phone). The mafia picks a target (a split vote is settled at random), the Doctor picks someone to save, and the Detective learns whether one person is in the mafia. Each day the town talks with a timer, then votes someone out or nobody. The town wins when every mafia member is out; the mafia wins when it matches everyone else. Roles are shown when someone is out, unless you turn that off.
+- **Imposter** (3 to 15 players, 1 to 3 imposters). Everyone sees the secret word except the imposters, who only see the category (and a hint, if turned on). Players take turns giving a one-word clue, talk, then vote. If the group catches an imposter, that imposter gets one last chance to guess the word from 8 choices. 107 words in 7 categories (`games/imposter/words.ts`); recent words are not repeated.
+
+Game rules are plain functions in `games/mafia/logic.ts` and `games/imposter/logic.ts`; the screens are in `Mafia.tsx` and `Imposter.tsx`. Screenshots are in `docs/screenshots/party-games/`, and the UI checks in `docs/ui-benchmarks.md`.
 
 ### Pool
 

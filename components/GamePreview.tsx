@@ -222,6 +222,29 @@ const PREVIEWS: Record<string, ReactNode> = {
       <circle cx={30} cy={52} r={4.5} fill="#f2546b" stroke="#17132f" strokeWidth={1} className="pv-jump" />
     </>
   ),
+  mafia: (
+    <>
+      <path d="M22 28c10-8 30-8 38 2 8-10 28-10 38-2-2 14-10 22-22 22-8 0-12-5-16-9-4 4-8 9-16 9-12 0-20-8-22-22z" fill={A} />
+      <ellipse cx={44} cy={34} rx={7} ry={4} fill="var(--bg)" />
+      <ellipse cx={76} cy={34} rx={7} ry={4} fill="var(--bg)" />
+      <circle cx={96} cy={14} r={6} fill={P} className="pv-blink" />
+      <path d="M93 12a6 6 0 0 0 7 7" fill="none" stroke="var(--bg)" strokeWidth={2} />
+    </>
+  ),
+  imposter: (
+    <>
+      {[20, 46, 72].map((x, i) => (
+        <g key={x} transform={`rotate(${(i - 1) * 7} ${x + 14} 36)`}>
+          <Box x={x} y={14} w={28} h={40} fill={i === 1 ? C : S} r={5} />
+          <Label x={x + 14} y={34} size={i === 1 ? 20 : 10} fill={i === 1 ? D : I}>{i === 1 ? "?" : "WORD"}</Label>
+        </g>
+      ))}
+      <g className="pv-pop">
+        <circle cx={98} cy={52} r={7} fill="none" stroke={I} strokeWidth={3} />
+        <path d="M103 57l6 6" stroke={I} strokeWidth={3} strokeLinecap="round" />
+      </g>
+    </>
+  ),
   pool: (
     <>
       <rect x={10} y={10} width={100} height={52} rx={8} fill="#4a2e20" />
