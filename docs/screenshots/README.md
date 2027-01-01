@@ -84,3 +84,29 @@ Pool.
 | `pool-aiming.png` | Aiming with the mouse, with the power meter |
 | `pool-after-break.png` | The table after the break, laptop |
 | `pool-9-ball.png` | A 9-ball rack |
+
+## party-games
+
+Mafia and Imposter, phone at 390 px unless the name starts with `laptop-` (1366 px wide). Dark theme unless noted.
+
+| File | Shows |
+|---|---|
+| `phone-home-party-filter.png`, `laptop-home-party-filter.png` | Home page filtered to the Party category |
+| `phone-mafia-1-setup.png` | Mafia setup: names, mafia count, Doctor and Detective, talk time |
+| `phone-mafia-2-pass-the-phone.png` | "Pass the phone to" screen before a secret role |
+| `phone-mafia-3-secret-role.png` | A player's secret role card |
+| `phone-mafia-4-night-mafia.png` | Night: the mafia picks a target |
+| `phone-mafia-5-night-detective.png` | Night: the Detective's answer |
+| `phone-mafia-6-morning.png` | Morning: who was taken in the night |
+| `phone-mafia-7-talk.png` | Talk timer for the day |
+| `phone-mafia-8-vote.png` | Town vote, including "Nobody this time" |
+| `phone-mafia-9-result.png` | End of game with everyone's roles |
+| `phone-imposter-1-setup.png` | Imposter setup: names, imposters, category, hint, talk time |
+| `phone-imposter-2-secret-word.png` | The secret word card |
+| `phone-imposter-3-imposter-card.png` | The imposter's card: category and hint, no word |
+| `phone-imposter-4-clue-order.png` | Clue order, with who starts |
+| `phone-imposter-5-talk.png` | Talk timer |
+| `phone-imposter-6-last-guess.png` | A caught imposter's last guess from 8 words |
+| `phone-imposter-7-result.png` | End of round with the word and the imposter |
+| `laptop-mafia-setup.png`, `laptop-imposter-setup.png` | Both setup screens on a laptop |
+| `laptop-light-pass-the-phone.png` | Pass-the-phone screen in the light theme |

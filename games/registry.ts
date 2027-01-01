@@ -3,7 +3,7 @@
 
 import type { GameOptions, Seat } from "./types";
 
-export type Category = "puzzle" | "arcade" | "classic" | "board" | "reflex";
+export type Category = "puzzle" | "arcade" | "classic" | "board" | "party" | "reflex";
 
 /** What the setup screen asks before a game starts. */
 export type SetupSpec = {
@@ -36,6 +36,8 @@ export type GameMeta = {
   pausable: boolean;
   /** Shows a setup screen before play */
   setup?: SetupSpec;
+  /** A group game played by passing one device round: never scored. */
+  party?: boolean;
 };
 
 const SEAT_NAMES = ["Red", "Green", "Yellow", "Blue"];
@@ -46,6 +48,7 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: "arcade", label: "Arcade" },
   { id: "classic", label: "Classic" },
   { id: "board", label: "Board" },
+  { id: "party", label: "Party" },
   { id: "reflex", label: "Reflex" },
 ];
 
@@ -105,6 +108,36 @@ export const GAMES: GameMeta[] = [
   { slug: "hangman", name: "Hangman", category: "classic", tagline: "Guess the word one letter at a time.", icon: "PersonStanding", playable: true, pausable: false, howTo: { keyboard: "Type a letter.", touch: "Tap a letter.", goal: "Guess the word one letter at a time, using the clue. Six wrong guesses ends the game. Each solved word adds up to 100, less 10 for each wrong guess." } },
   { slug: "rock-paper-scissors", name: "Rock Paper Scissors", category: "classic", tagline: "First to three points wins the match.", icon: "Scissors", playable: true, pausable: false, howTo: { keyboard: "Press R, P or S.", touch: "Tap Rock, Paper or Scissors.", goal: "Rock beats scissors, scissors beats paper, paper beats rock. First to three points wins the match. A match win adds 100, or 150 if the computer scored nothing. Losing a match ends your run." } },
 
+  {
+    slug: "mafia",
+    name: "Mafia",
+    category: "party",
+    tagline: "Find the mafia before they take over the town. 4 to 15 players.",
+    icon: "VenetianMask",
+    playable: true,
+    pausable: false,
+    party: true,
+    howTo: {
+      keyboard: "Tab between buttons and press Enter.",
+      touch: "Pass the phone round whenever the app asks.",
+      goal: "Everyone secretly gets a role: Mafia, Doctor, Detective or Villager. At night each player takes a private turn: the mafia picks someone to take out, the doctor protects someone, and the detective checks someone. By day the town talks, then votes someone out. The town wins when every mafia member is out; the mafia wins once it matches everyone else.",
+    },
+  },
+  {
+    slug: "imposter",
+    name: "Imposter",
+    category: "party",
+    tagline: "Everyone knows the secret word except the imposter. 3 to 15 players.",
+    icon: "UserSearch",
+    playable: true,
+    pausable: false,
+    party: true,
+    howTo: {
+      keyboard: "Tab between buttons and press Enter.",
+      touch: "Pass the phone round whenever the app asks.",
+      goal: "Everyone sees the same secret word, except the imposter, who only gets the category (and a hint, if it's on). Going round, each player says one word about the secret word. Then talk, and vote out who you think the imposter is. If you catch them, they get one guess at the word: right, and the imposter still wins.",
+    },
+  },
   { slug: "whack-a-mole", name: "Whack-a-Mole", category: "reflex", tagline: "Hit the moles before they duck.", icon: "Hammer", playable: true, pausable: true, howTo: { keyboard: "Press 1 to 9 for the holes, counted left to right, top to bottom. P to pause.", touch: "Tap a mole.", goal: "You have 30 seconds. A mole is worth 10 and a gold one is worth 30. They show up faster and hide sooner as the clock runs down." } },
   { slug: "echo", name: "Echo", category: "reflex", tagline: "Repeat the pattern of lights as it grows.", icon: "Lightbulb", playable: true, pausable: false, howTo: { keyboard: "Press 1 to 4 for the pads.", touch: "Tap the pads.", goal: "Watch the pads light up, then repeat the pattern in the same order. The pattern grows by one each round. One wrong pad ends the game." } },
   { slug: "reaction-time", name: "Reaction Time", category: "reflex", tagline: "Tap the moment the screen changes.", icon: "Zap", playable: true, pausable: false, howTo: { keyboard: "Press Space or Enter.", touch: "Tap the panel.", goal: "Wait for the panel to turn teal, then tap as fast as you can. Five rounds. Your score is 1,000 minus your average time in milliseconds, so faster is higher." } },

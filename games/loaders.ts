@@ -33,6 +33,8 @@ const LOADERS: Record<string, Loader> = {
   ludo: () => import("./ludo/Ludo"),
   chess: () => import("./chess/Chess"),
   pool: () => import("./pool/Pool"),
+  mafia: () => import("./mafia/Mafia"),
+  imposter: () => import("./imposter/Imposter"),
 };
 
 // Each game is its own bundle, downloaded only when someone opens it.
